@@ -13,12 +13,30 @@ final class WriteCommandsTest extends TestCase
     public static function createCases(): array
     {
         return [
-            'Tenant' => [\App\Application\Commands\V1\Tenant\CreateTenantCommand::class, ['name' => 'Company', 'slug' => 'example-company']],
-            'Person' => [\App\Application\Commands\V1\Person\CreatePersonCommand::class, ['first_name' => 'Jane']],
-            'Address' => [\App\Application\Commands\V1\Address\CreateAddressCommand::class, ['person_id' => 1, 'zip_code' => '65000000', 'street' => 'Main', 'city' => 'City', 'state' => 'MA']],
-            'WorkOrder' => [\App\Application\Commands\V1\WorkOrder\CreateWorkOrderCommand::class, ['person_id' => 1]],
-            'WorkOrderItem' => [\App\Application\Commands\V1\WorkOrderItem\CreateWorkOrderItemCommand::class, ['work_order_id' => 1, 'service_name' => 'Service', 'quantity' => '1']],
-            'WorkOrderInstallment' => [\App\Application\Commands\V1\WorkOrderInstallment\CreateWorkOrderInstallmentCommand::class, ['work_order_id' => 1, 'charge_amount' => '10.00']],
+            'Tenant' => [
+                \App\Application\Commands\V1\Tenant\CreateTenantCommand::class,
+                ['name' => 'Company', 'slug' => 'example-company']
+            ],
+            'Person' => [
+                \App\Application\Commands\V1\Person\CreatePersonCommand::class,
+                ['first_name' => 'Jane']
+            ],
+            'Address' => [
+                \App\Application\Commands\V1\Address\CreateAddressCommand::class,
+                ['person_id' => 1, 'zip_code' => '65000000', 'street' => 'Main', 'city' => 'City', 'state' => 'MA']
+            ],
+            'WorkOrder' => [
+                \App\Application\Commands\V1\WorkOrder\CreateWorkOrderCommand::class,
+                ['person_id' => 1]
+            ],
+            'WorkOrderItem' => [
+                \App\Application\Commands\V1\WorkOrderItem\CreateWorkOrderItemCommand::class,
+                ['work_order_id' => 1, 'service_name' => 'Service', 'quantity' => '1']
+            ],
+            'WorkOrderInstallment' => [
+                \App\Application\Commands\V1\WorkOrderInstallment\CreateWorkOrderInstallmentCommand::class,
+                ['work_order_id' => 1, 'charge_amount' => '10.00']
+            ],
         ];
     }
 
@@ -76,15 +94,21 @@ final class WriteCommandsTest extends TestCase
         return [
             'false is retained by update command' => [
                 \App\Application\Commands\V1\Person\UpdatePersonCommand::class,
-                ['id' => 1, 'active' => false], 'active', false,
+                ['id' => 1, 'active' => false],
+                'active',
+                false,
             ],
             'zero is retained as decimal text' => [
                 \App\Application\Commands\V1\WorkOrder\CreateWorkOrderCommand::class,
-                ['person_id' => 1, 'total_amount' => '0.00'], 'total_amount', '0.00',
+                ['person_id' => 1, 'total_amount' => '0.00'],
+                'total_amount',
+                '0.00',
             ],
             'false is retained by create command' => [
                 \App\Application\Commands\V1\WorkOrder\CreateWorkOrderCommand::class,
-                ['person_id' => 1, 'is_quote' => false], 'is_quote', false,
+                ['person_id' => 1, 'is_quote' => false],
+                'is_quote',
+                false,
             ],
         ];
     }
@@ -105,7 +129,8 @@ final class WriteCommandsTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         \App\Application\Commands\V1\WorkOrder\CreateWorkOrderCommand::build([
-            'person_id' => 1, 'total_amount' => 12.35,
+            'person_id' => 1,
+            'total_amount' => 12.35,
         ]);
     }
 

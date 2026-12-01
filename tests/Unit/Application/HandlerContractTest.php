@@ -13,12 +13,48 @@ final class HandlerContractTest extends TestCase
     public static function cases(): array
     {
         return [
-            'Tenant' => ['Tenant', \App\Domain\V1\Tenant\Entities\Tenant::class, \App\Domain\V1\Tenant\Repositories\TenantRepositoryInterface::class, 'name', 'Example Company'],
-            'Person' => ['Person', \App\Domain\V1\Person\Entities\Person::class, \App\Domain\V1\Person\Repositories\PersonRepositoryInterface::class, 'first_name', 'Jane'],
-            'Address' => ['Address', \App\Domain\V1\Address\Entities\Address::class, \App\Domain\V1\Address\Repositories\AddressRepositoryInterface::class, 'person_id', 1],
-            'WorkOrder' => ['WorkOrder', \App\Domain\V1\WorkOrder\Entities\WorkOrder::class, \App\Domain\V1\WorkOrder\Repositories\WorkOrderRepositoryInterface::class, 'external_code', 'OS-ABC'],
-            'WorkOrderItem' => ['WorkOrderItem', \App\Domain\V1\WorkOrderItem\Entities\WorkOrderItem::class, \App\Domain\V1\WorkOrderItem\Repositories\WorkOrderItemRepositoryInterface::class, 'work_order_id', 1],
-            'WorkOrderInstallment' => ['WorkOrderInstallment', \App\Domain\V1\WorkOrderInstallment\Entities\WorkOrderInstallment::class, \App\Domain\V1\WorkOrderInstallment\Repositories\WorkOrderInstallmentRepositoryInterface::class, 'work_order_id', 1],
+            'Tenant' => [
+                'Tenant',
+                \App\Domain\V1\Tenant\Entities\Tenant::class,
+                \App\Domain\V1\Tenant\Repositories\TenantRepositoryInterface::class,
+                'name',
+                'Example Company'
+            ],
+            'Person' => [
+                'Person',
+                \App\Domain\V1\Person\Entities\Person::class,
+                \App\Domain\V1\Person\Repositories\PersonRepositoryInterface::class,
+                'first_name',
+                'Jane'
+            ],
+            'Address' => [
+                'Address',
+                \App\Domain\V1\Address\Entities\Address::class,
+                \App\Domain\V1\Address\Repositories\AddressRepositoryInterface::class,
+                'person_id',
+                1
+            ],
+            'WorkOrder' => [
+                'WorkOrder',
+                \App\Domain\V1\WorkOrder\Entities\WorkOrder::class,
+                \App\Domain\V1\WorkOrder\Repositories\WorkOrderRepositoryInterface::class,
+                'external_code',
+                'OS-ABC'
+            ],
+            'WorkOrderItem' => [
+                'WorkOrderItem',
+                \App\Domain\V1\WorkOrderItem\Entities\WorkOrderItem::class,
+                \App\Domain\V1\WorkOrderItem\Repositories\WorkOrderItemRepositoryInterface::class,
+                'work_order_id',
+                1
+            ],
+            'WorkOrderInstallment' => [
+                'WorkOrderInstallment',
+                \App\Domain\V1\WorkOrderInstallment\Entities\WorkOrderInstallment::class,
+                \App\Domain\V1\WorkOrderInstallment\Repositories\WorkOrderInstallmentRepositoryInterface::class,
+                'work_order_id',
+                1
+            ],
         ];
     }
 
@@ -33,7 +69,7 @@ final class HandlerContractTest extends TestCase
         $entity = $entityClass::buildEntity(['id' => 3, $field => $value]);
         $repository = Mockery::mock($interface);
         $repository->shouldReceive('findById')->once()->withArgs(
-            fn ($id) => (string) $id === '3'
+            fn($id) => (string) $id === '3'
         )->andReturn($entity);
         $handlerClass = sprintf(
             'App\\Application\\Handlers\\V1\\%s\\Get%sByIdHandler',
@@ -78,7 +114,7 @@ final class HandlerContractTest extends TestCase
         );
         $repository = Mockery::mock($interface);
         $repository->shouldReceive('destroy')->once()->withArgs(
-            fn ($id) => (string) $id === '9'
+            fn($id) => (string) $id === '9'
         );
         (new $handlerClass($repository))->handler($commandClass::build(['id' => 9]));
     }

@@ -13,6 +13,7 @@ services:
     env_file:
       - .env
     restart: unless-stopped
+    stop_grace_period: 150s
     #network_mode: "host"
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -34,7 +35,7 @@ services:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_USER: laravel
       MYSQL_PASSWORD: secret
-    command: --server-id=2 --relay-log=mysql-relay-bin --read-only=1
+    #command: --server-id=2 --relay-log=mysql-relay-bin --read-only=1
     ports:
       - "3307:3306"
     volumes:

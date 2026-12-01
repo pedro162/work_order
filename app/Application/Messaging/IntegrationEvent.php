@@ -20,20 +20,44 @@ final readonly class IntegrationEvent
         public array $payload,
         public ?string $correlationId = null,
     ) {
-        if (!Str::isUuid($eventId) || $eventVersion !== 1 || $producer === '' || $tenantId === '' || $eventType === '') {
-            throw new InvalidArgumentException('Invalid integration event envelope.');
+        if (
+            !Str::isUuid($eventId)
+            || $eventVersion !== 1
+            || $producer === ''
+            || $tenantId === ''
+            || $eventType === ''
+        ) {
+            throw new InvalidArgumentException(
+                'Invalid integration event envelope.'
+            );
         }
+
         try {
             new DateTimeImmutable($occurredAt);
         } catch (\Exception $e) {
-            throw new InvalidArgumentException('Invalid occurred_at timestamp.', previous: $e);
+            throw new InvalidArgumentException(
+                'Invalid occurred_at timestamp.',
+                previous: $e
+            );
         }
     }
 
-    public static function customer(string $action, string $tenantId, array $payload, string $producer, ?string $correlationId = null): self
-    {
-        if (!in_array($action, ['created', 'updated'], true)) {
-            throw new InvalidArgumentException('Unsupported customer action.');
+    public static function customer(
+        string $action,
+        string $tenantId,
+        array $payload,
+        string $producer,
+        ?string $correlationId = null
+    ): self {
+        if (
+            !in_array($action, [
+            'created',
+            'updated'
+            ], true)
+        ) {
+            throw new InvalidArgumentException(
+                'Unsupported customer action.'
+            );
         }
 
         return new self(
@@ -50,9 +74,17 @@ final readonly class IntegrationEvent
 
     public static function fromJson(string $json): self
     {
-        $data = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+        $data = json_decode(
+            $json,
+            true,
+            512,
+            JSON_THROW_ON_ERROR
+        );
+
         if (!is_array($data)) {
-            throw new InvalidArgumentException('Event must be a JSON object.');
+            throw new InvalidArgumentException(
+                'Event must be a JSON object.'
+            );
         }
 
         return new self(

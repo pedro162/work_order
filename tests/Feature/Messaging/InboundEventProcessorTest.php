@@ -20,9 +20,13 @@ final class InboundEventProcessorTest extends TestCase
     {
         config()->set('integration_messaging.allowed_producers', ['customer_api']);
         $tenant = Tenant::factory()->create();
+
         DB::table('integration_tenant_mappings')->insert([
-            'producer' => 'customer_api', 'external_tenant_id' => 'external-15', 'local_tenant_id' => $tenant->id,
+            'producer' => 'customer_api',
+            'external_tenant_id' => 'external-15',
+            'local_tenant_id' => $tenant->id,
         ]);
+
         $event = new IntegrationEvent(
             'c0b7b5f0-8718-4f77-8c45-ef5f791b224d',
             'customer.created',
@@ -32,12 +36,16 @@ final class InboundEventProcessorTest extends TestCase
             'external-15',
             ['customer_id' => 44, 'first_name' => 'Jane', 'last_name' => 'Doe'],
         );
+
         $processor = app(InboundEventProcessor::class);
         $this->assertTrue($processor->process($event));
         $this->assertFalse($processor->process($event));
         $this->assertDatabaseCount('integration_inbox', 1);
         $this->assertDatabaseHas('integration_remote_customers', [
-            'tenant_id' => $tenant->id, 'producer' => 'customer_api', 'external_customer_id' => '44', 'first_name' => 'Jane',
+            'tenant_id' => $tenant->id,
+            'producer' => 'customer_api',
+            'external_customer_id' => '44',
+            'first_name' => 'Jane',
         ]);
     }
 

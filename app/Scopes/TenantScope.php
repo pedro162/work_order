@@ -2,6 +2,7 @@
 
 namespace App\Scopes;
 
+use App\Application\Services\IntegrationTenantContext;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Scope;
@@ -9,13 +10,19 @@ use RuntimeException;
 
 class TenantScope implements Scope
 {
-    public function apply(Builder $builder, Model $model)
+    public static function tenantId(): int|string|null
     {
-        $tenantId = auth()?->user()?->tenant_id;
+        return IntegrationTenantContext::current()
+            ?? auth()->user()?->tenant_id;
+    }
+
+    public function apply(Builder $builder, Model $model): void
+    {
+        $tenantId = self::tenantId();
 
         if ($tenantId === null) {
             throw new RuntimeException(
-                'Tenant não identificado para esta operação.'
+                'Tenant not identified for this operation.'
             );
         }
 

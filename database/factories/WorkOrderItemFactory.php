@@ -66,7 +66,7 @@ class WorkOrderItemFactory extends Factory
 
     public function forTenant(int $tenantId): static
     {
-        return $this->state(fn() => [
+        return $this->state(fn () => [
             'tenant_id' => $tenantId,
         ]);
     }
@@ -80,7 +80,7 @@ class WorkOrderItemFactory extends Factory
 
     public function withoutDiscount(): static
     {
-        return $this->state(fn(array $attributes) => [
+        return $this->state(fn (array $attributes) => [
             'discount_percentage' => 0,
             'discount_amount' => 0,
             'final_amount' => $attributes['total_amount'],
@@ -89,7 +89,7 @@ class WorkOrderItemFactory extends Factory
 
     public function inactive(): static
     {
-        return $this->state(fn() => [
+        return $this->state(fn () => [
             'active' => false,
         ]);
     }

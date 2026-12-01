@@ -65,14 +65,14 @@ class WorkOrderFactory extends Factory
 
     public function forTenant(int $tenantId): static
     {
-        return $this->state(fn() => [
+        return $this->state(fn () => [
             'tenant_id' => $tenantId,
         ]);
     }
 
     public function completed(): static
     {
-        return $this->state(fn() => [
+        return $this->state(fn () => [
             'status' => 'COMPLETED',
             'completed_at' => now(),
         ]);
@@ -80,7 +80,7 @@ class WorkOrderFactory extends Factory
 
     public function canceled(): static
     {
-        return $this->state(fn() => [
+        return $this->state(fn () => [
             'status' => 'CANCELED',
             'canceled_at' => now(),
             'cancel_reason' => fake()->sentence(),
@@ -89,7 +89,7 @@ class WorkOrderFactory extends Factory
 
     public function quote(): static
     {
-        return $this->state(fn() => [
+        return $this->state(fn () => [
             'is_quote' => true,
             'status' => 'PENDING',
         ]);
@@ -97,7 +97,7 @@ class WorkOrderFactory extends Factory
 
     public function billed(): static
     {
-        return $this->state(fn() => [
+        return $this->state(fn () => [
             'is_billed' => true,
             'billed_at' => now(),
         ]);

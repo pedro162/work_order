@@ -48,14 +48,14 @@ class PersonFactory extends Factory
 
     public function forTenant(int $tenantId): static
     {
-        return $this->state(fn() => [
+        return $this->state(fn () => [
             'tenant_id' => $tenantId,
         ]);
     }
 
     public function inactive(): static
     {
-        return $this->state(fn() => [
+        return $this->state(fn () => [
             'active' => false,
         ]);
     }

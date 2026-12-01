@@ -29,20 +29,37 @@ final class PublishIntegrationOutbox extends Command
         foreach ($rows as $row) {
             // Claim under row lock; prevents duplicate concurrent sends in the usual case.
             $claimed = DB::transaction(function () use ($row) {
-                $current = DB::table('integration_outbox')->where('id', $row->id)->lockForUpdate()->first();
-                if (!$current || $current->published_at !== null || ($current->locked_until !== null && $current->locked_until > now()->toDateTimeString())) {
+                $current = DB::table('integration_outbox')
+                    ->where('id', $row->id)
+                    ->lockForUpdate()->first();
+
+                if (
+                    !$current || $current->published_at !== null
+                    || ($current->locked_until !== null
+                        && $current->locked_until > now()->toDateTimeString())
+                ) {
                     return false;
                 }
-                DB::table('integration_outbox')->where('id', $row->id)->update(['locked_until' => now()->addSeconds(60)]);
+
+                DB::table('integration_outbox')
+                    ->where('id', $row->id)
+                    ->update([
+                        'locked_until' => now()->addSeconds(60)
+                    ]);
+
                 return true;
             });
+
             if (!$claimed) {
                 continue;
             }
+
             try {
                 $publisher->publish(IntegrationEvent::fromJson($row->body));
                 DB::table('integration_outbox')->where('id', $row->id)->update([
-                    'published_at' => now(), 'locked_until' => null, 'updated_at' => now(),
+                    'published_at' => now(),
+                    'locked_until' => null,
+                    'updated_at' => now(),
                 ]);
             } catch (Throwable $exception) {
                 DB::table('integration_outbox')->where('id', $row->id)->update([
@@ -52,9 +69,11 @@ final class PublishIntegrationOutbox extends Command
                     'last_error' => mb_substr($exception->getMessage(), 0, 1000),
                     'updated_at' => now(),
                 ]);
+
                 report($exception);
             }
         }
+
         return self::SUCCESS;
     }
 }

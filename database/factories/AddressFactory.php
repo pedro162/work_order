@@ -46,21 +46,21 @@ class AddressFactory extends Factory
 
     public function forTenant(int $tenantId): static
     {
-        return $this->state(fn() => [
+        return $this->state(fn () => [
             'tenant_id' => $tenantId,
         ]);
     }
 
     public function primary(): static
     {
-        return $this->state(fn() => [
+        return $this->state(fn () => [
             'is_primary' => true,
         ]);
     }
 
     public function residential(): static
     {
-        return $this->state(fn() => [
+        return $this->state(fn () => [
             'type' => 'RESIDENTIAL',
         ]);
     }

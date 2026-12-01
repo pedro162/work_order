@@ -37,12 +37,42 @@ final class RepositoryIntegrationTest extends TestCase
     public static function cases(): array
     {
         return [
-            'Tenant' => [\App\Domain\V1\Tenant\Repositories\TenantRepositoryInterface::class, \App\Models\Tenant::class, \App\Domain\V1\Tenant\ValueObjects\TenantId::class, 'Tenant'],
-            'Person' => [\App\Domain\V1\Person\Repositories\PersonRepositoryInterface::class, \App\Models\Person::class, \App\Domain\V1\Person\ValueObjects\PersonId::class, 'Person'],
-            'Address' => [\App\Domain\V1\Address\Repositories\AddressRepositoryInterface::class, \App\Models\Address::class, \App\Domain\V1\Address\ValueObjects\AddressId::class, 'Address'],
-            'WorkOrder' => [\App\Domain\V1\WorkOrder\Repositories\WorkOrderRepositoryInterface::class, \App\Models\WorkOrder::class, \App\Domain\V1\WorkOrder\ValueObjects\WorkOrderId::class, 'WorkOrder'],
-            'WorkOrderItem' => [\App\Domain\V1\WorkOrderItem\Repositories\WorkOrderItemRepositoryInterface::class, \App\Models\WorkOrderItem::class, \App\Domain\V1\WorkOrderItem\ValueObjects\WorkOrderItemId::class, 'WorkOrderItem'],
-            'WorkOrderInstallment' => [\App\Domain\V1\WorkOrderInstallment\Repositories\WorkOrderInstallmentRepositoryInterface::class, \App\Models\WorkOrderInstallment::class, \App\Domain\V1\WorkOrderInstallment\ValueObjects\WorkOrderInstallmentId::class, 'WorkOrderInstallment'],
+            'Tenant' => [
+                \App\Domain\V1\Tenant\Repositories\TenantRepositoryInterface::class,
+                \App\Models\Tenant::class,
+                \App\Domain\V1\Tenant\ValueObjects\TenantId::class,
+                'Tenant'
+            ],
+            'Person' => [
+                \App\Domain\V1\Person\Repositories\PersonRepositoryInterface::class,
+                \App\Models\Person::class,
+                \App\Domain\V1\Person\ValueObjects\PersonId::class,
+                'Person'
+            ],
+            'Address' => [
+                \App\Domain\V1\Address\Repositories\AddressRepositoryInterface::class,
+                \App\Models\Address::class,
+                \App\Domain\V1\Address\ValueObjects\AddressId::class,
+                'Address'
+            ],
+            'WorkOrder' => [
+                \App\Domain\V1\WorkOrder\Repositories\WorkOrderRepositoryInterface::class,
+                \App\Models\WorkOrder::class,
+                \App\Domain\V1\WorkOrder\ValueObjects\WorkOrderId::class,
+                'WorkOrder'
+            ],
+            'WorkOrderItem' => [
+                \App\Domain\V1\WorkOrderItem\Repositories\WorkOrderItemRepositoryInterface::class,
+                \App\Models\WorkOrderItem::class,
+                \App\Domain\V1\WorkOrderItem\ValueObjects\WorkOrderItemId::class,
+                'WorkOrderItem'
+            ],
+            'WorkOrderInstallment' => [
+                \App\Domain\V1\WorkOrderInstallment\Repositories\WorkOrderInstallmentRepositoryInterface::class,
+                \App\Models\WorkOrderInstallment::class,
+                \App\Domain\V1\WorkOrderInstallment\ValueObjects\WorkOrderInstallmentId::class,
+                'WorkOrderInstallment'
+            ],
         ];
     }
 

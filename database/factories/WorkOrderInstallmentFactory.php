@@ -53,21 +53,21 @@ class WorkOrderInstallmentFactory extends Factory
 
     public function forTenant(int $tenantId): static
     {
-        return $this->state(fn() => [
+        return $this->state(fn () => [
             'tenant_id' => $tenantId,
         ]);
     }
 
     public function pix(): static
     {
-        return $this->state(fn() => [
+        return $this->state(fn () => [
             'payment_method' => 'PIX',
         ]);
     }
 
     public function creditCard(): static
     {
-        return $this->state(fn() => [
+        return $this->state(fn () => [
             'payment_method' => 'CREDIT_CARD',
         ]);
     }

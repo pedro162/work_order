@@ -1,7 +1,9 @@
+
 FROM php:8.3.0-cli
 
 WORKDIR /var/www
 
+# Install system dependencies
 RUN apt-get update && apt-get install -y \
     build-essential \
     libpng-dev \
@@ -14,44 +16,65 @@ RUN apt-get update && apt-get install -y \
     unzip \
     git \
     curl \
-    libxml2-dev
+    libxml2-dev \
+    supervisor \
+    $PHPIZE_DEPS
 
-RUN apt-get install -y $PHPIZE_DEPS
-
+# Install PHP extensions
 RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install gd \
-    && docker-php-ext-install zip bcmath \
-    && docker-php-ext-configure zip \
-    && docker-php-ext-install pdo_pgsql \
-    && docker-php-ext-install pdo_mysql \
-    && pecl install xdebug && docker-php-ext-enable xdebug \
-    && pecl install swoole \
-    && docker-php-ext-enable swoole \
-    && curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer \
-    && composer self-update
+    && docker-php-ext-install -j$(nproc) \
+    gd \
+    zip \
+    bcmath \
+    pdo_pgsql \
+    pdo_mysql \
+    pcntl \
+    sockets
 
-RUN apt-get install -y --no-install-recommends supervisor
+# Install Xdebug
+RUN pecl install xdebug \
+    && docker-php-ext-enable xdebug
 
-RUN docker-php-ext-configure pcntl --enable-pcntl \
-    && docker-php-ext-install pcntl
+# Install Swoole
+RUN pecl install swoole \
+    && docker-php-ext-enable swoole
 
-RUN apt-get clean && rm -rf /var/lib/apt/lists/*
+# Install Composer
+COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 
-RUN groupadd -g 1000 www
-RUN useradd -u 1000 -ms /bin/bash -g www www
+# Clean package cache
+RUN apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
 
-# Copiar configuração do Supervisor
-COPY ./.docker/supervisor/supervisord.conf /etc/supervisor/
-COPY ./.docker/supervisor/conf.d/laravel-worker.conf /etc/supervisor/conf.d/
-COPY ./.docker/supervisor/conf.d/laravel-server.conf /etc/supervisor/conf.d/
-COPY ./.docker/php/local.ini /usr/local/etc/php/php.ini
+# Create application user
+RUN groupadd -g 1000 www \
+    && useradd -u 1000 -ms /bin/bash -g www www
 
-# Expor a porta padrão do PHP-FPM
+# Copy Supervisor configuration
+COPY .docker/supervisor/supervisord.conf /etc/supervisor/supervisord.conf
+
+COPY .docker/supervisor/conf.d/ /etc/supervisor/conf.d/
+
+# Copy PHP configuration
+COPY .docker/php/local.ini /usr/local/etc/php/php.ini
+
+# Copy application files
+COPY --chown=www:www . /var/www
+
+# Prepare application directories
+RUN mkdir -p \
+    /var/www/storage/logs \
+    /var/www/bootstrap/cache \
+    && chown -R www:www \
+    /var/www/storage \
+    /var/www/bootstrap/cache \
+    && chmod -R 775 \
+    /var/www/storage \
+    /var/www/bootstrap/cache
+
 EXPOSE 9000 9001 80
 
-COPY . /var/www
-COPY --chown=www:www . /var/www
 USER www
 
-# Comando padrão para iniciar Supervisor (que gerencia PHP-FPM e workers)
+# Start Supervisor as the main container process
 CMD ["supervisord", "-c", "/etc/supervisor/supervisord.conf"]

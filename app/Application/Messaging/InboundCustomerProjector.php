@@ -12,21 +12,42 @@ final class InboundCustomerProjector
 {
     public function apply(IntegrationEvent $event): void
     {
-        if (!in_array($event->eventType, ['customer.created', 'customer.updated'], true) || $event->eventVersion !== 1) {
+        if (
+            !in_array(
+                $event->eventType,
+                [
+                'customer.created',
+                'customer.updated'
+                ],
+                true
+            ) || $event->eventVersion !== 1
+        ) {
             throw new InvalidArgumentException('Unsupported customer event.');
         }
+
         $externalId = $event->payload['customer_id'] ?? null;
-        $firstName = $event->payload['first_name'] ?? null;
-        if (!is_scalar($externalId) || trim((string) $externalId) === '' || !is_string($firstName) || trim($firstName) === '') {
-            throw new InvalidArgumentException('Invalid customer payload.');
+        $firstName = $event->payload['first_name']
+            ?? null;
+
+        if (
+            !is_scalar($externalId)
+            || trim((string) $externalId) === ''
+            || !is_string($firstName) || trim($firstName) === ''
+        ) {
+            throw new InvalidArgumentException(
+                'Invalid customer payload.'
+            );
         }
+
         $localTenantId = DB::table('integration_tenant_mappings')
             ->where('producer', $event->producer)
             ->where('external_tenant_id', $event->tenantId)
             ->value('local_tenant_id');
+
         if ($localTenantId === null) {
             throw new InvalidArgumentException('Unmapped tenant for producer.');
         }
+
         DB::table('integration_remote_customers')->upsert([[
             'tenant_id' => $localTenantId,
             'producer' => $event->producer,
