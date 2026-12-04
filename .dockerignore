@@ -1,0 +1,59 @@
+# Version control
+.git
+.github
+.gitignore
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+auth.json
+composer-auth.json
+*.pem
+*.key
+
+# Dependencies
+vendor/
+node_modules/
+
+# Development tools
+.idea/
+.vscode/
+.phpunit.cache/
+.phpunit.result.cache
+
+# Tests
+tests/
+coverage/
+phpunit.xml
+phpunit.xml.dist
+
+# Documentation
+docs/
+README.md
+
+# Laravel runtime files
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/app/private/*
+storage/app/public/*
+bootstrap/cache/*.php
+
+# Docker development configuration
+.docker/development/
+.docker/supervisor/
+.docker/php/local.ini
+
+# Local infrastructure
+docker-compose*.yml
+docker-compose*.yaml
+compose*.yml
+compose*.yaml
+
+# Temporary files
+*.log
+*.tmp
+*.swp
+.DS_Store

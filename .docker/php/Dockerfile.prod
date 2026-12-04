@@ -1,55 +1,154 @@
-FROM php:8.3.4-fpm
+# ============================================================
+# Base image
+# ============================================================
 
-# Criar um usuário não-root
-RUN groupadd -g 1000 laravel && useradd -u 1000 -g laravel -m laravel
+ARG PHP_VERSION=8.3
 
-# Instalar dependências
-RUN apt-get update && apt-get install -y \
+FROM php:${PHP_VERSION}-fpm-bookworm AS base
+
+WORKDIR /var/www
+
+# ============================================================
+# Install PHP extensions and runtime dependencies
+# ============================================================
+
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends \
     libpng-dev \
     libjpeg62-turbo-dev \
     libfreetype6-dev \
     libzip-dev \
-    unzip \
-    pkg-config \
-    libonig-dev \
+    libpq-dev \
     libxml2-dev \
-    libsodium-dev \
-    supervisor \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install gd zip pdo_mysql bcmath soap sockets sodium \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/lists/*  # Limpa o cache
+    libonig-dev; \
+    docker-php-ext-configure gd \
+    --with-freetype \
+    --with-jpeg; \
+    docker-php-ext-install -j"$(nproc)" \
+    gd \
+    zip \
+    bcmath \
+    pdo_mysql \
+    pdo_pgsql \
+    pcntl \
+    sockets \
+    soap \
+    opcache; \
+    apt-get clean; \
+    rm -rf /var/lib/apt/lists/*
 
-# Instalar o Composer
-COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+# ============================================================
+# Create non-root application user
+# ============================================================
 
-# Definir diretório de trabalho
-WORKDIR /var/www
+RUN groupadd --gid 1000 www \
+    && useradd \
+    --uid 1000 \
+    --gid www \
+    --create-home \
+    --shell /usr/sbin/nologin \
+    www
 
-# Copiar arquivos do projeto
+# ============================================================
+# Dependencies stage
+# ============================================================
+
+FROM base AS dependencies
+
+COPY --from=composer:2 \
+    /usr/bin/composer \
+    /usr/local/bin/composer
+
+ENV COMPOSER_ALLOW_SUPERUSER=1
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+    git \
+    unzip \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy dependency definitions first for layer caching
+COPY composer.json composer.lock ./
+
+RUN composer install \
+    --no-dev \
+    --no-interaction \
+    --no-progress \
+    --prefer-dist \
+    --no-scripts \
+    --no-autoloader
+
+# Copy application source code
 COPY . .
 
-# Criar o diretório /var/run/php caso não exista e depois ajustar permissões
-RUN mkdir -p /var/run/php && chown -R laravel:laravel /var/run/php \
-    && chmod -R 775 /var/run/php \
-    && chown -R laravel:laravel /var/log \
-    && chown -R laravel:laravel /var/www \
-    && chmod -R 775 /var/www/storage /var/www/bootstrap/cache
+# Prepare directories required by Laravel
+RUN mkdir -p \
+    storage/logs \
+    storage/framework/cache/data \
+    storage/framework/sessions \
+    storage/framework/views \
+    bootstrap/cache
 
-# Copiar configuração do Supervisor
-COPY ./.docker/supervisor/supervisord.conf /etc/supervisor/
-COPY ./.docker/supervisor/conf.d/laravel-worker.conf /etc/supervisor/conf.d/
+# Generate optimized autoloader and discover packages
+RUN composer dump-autoload \
+    --no-dev \
+    --optimize \
+    --no-scripts \
+    && php artisan package:discover --ansi \
+    && composer check-platform-reqs --no-dev
 
-RUN mkdir -p /var/log/php-fpm && chown -R laravel:laravel /var/log/php-fpm
+# ============================================================
+# Production runtime
+# ============================================================
 
-# Ajustar permissões para o usuário laravel poder acessar os diretórios do PHP-FPM
-RUN chown -R laravel:laravel /var/run/php /var/log
+FROM base AS production
 
-# Trocar para o usuário não-root
-USER laravel
+LABEL org.opencontainers.image.title="Work Order API"
+LABEL org.opencontainers.image.description="Work Order Microservice"
+LABEL org.opencontainers.image.source="https://github.com/pedro162/work_order"
 
-# Expor a porta padrão do PHP-FPM
+ENV APP_ENV=production \
+    APP_DEBUG=false \
+    LOG_CHANNEL=stderr
+
+WORKDIR /var/www
+
+# Use PHP production defaults
+RUN cp "$PHP_INI_DIR/php.ini-production" \
+    "$PHP_INI_DIR/php.ini"
+
+# Copy production PHP configuration
+COPY .docker/php/production.ini \
+    /usr/local/etc/php/conf.d/99-production.ini
+
+# Copy production PHP-FPM configuration
+COPY .docker/php-fpm/zz-production.conf \
+    /usr/local/etc/php-fpm.d/zz-production.conf
+
+# Copy application and installed dependencies
+COPY --from=dependencies \
+    --chown=root:root \
+    /var/www /var/www
+
+# Prepare writable Laravel directories
+RUN mkdir -p \
+    /var/www/storage/logs \
+    /var/www/storage/framework/cache/data \
+    /var/www/storage/framework/sessions \
+    /var/www/storage/framework/views \
+    /var/www/bootstrap/cache \
+    && chown -R www:www \
+    /var/www/storage \
+    /var/www/bootstrap/cache \
+    && chmod -R u+rwX,g+rwX,o-rwx \
+    /var/www/storage \
+    /var/www/bootstrap/cache
+
+USER www
+
 EXPOSE 9000
 
-# Comando padrão para iniciar Supervisor (que gerencia PHP-FPM e workers)
-CMD ["supervisord", "-c", "/etc/supervisor/supervisord.conf"]
+STOPSIGNAL SIGTERM
+
+CMD ["php-fpm", "-F"]
